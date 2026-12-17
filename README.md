@@ -23,7 +23,7 @@ Não precisa de banco de dados nem de instalador: as contas ficam em arquivos JS
 Requer PHP 8 ou mais novo. O logotipo do topo leva para `/jogos/` (a sala de jogos).
 
 ### Atualizar
-Abra `https://seu-site/trilha/atualizador.php` e clique em **Atualizar agora**. Ele baixa a versão mais recente deste repositório no GitHub e substitui os arquivos do jogo, sem tocar na pasta `data/` (contas, partidas, ranking e `config.json`) e só cria o `.htaccess` da raiz se ele ainda não existir. Nada é apagado; o registro fica em `data/atualizador.log`.
+Abra `https://seu-site/trilha/atualizador.php` e clique em **Atualizar agora**. Ele baixa a versão mais recente deste repositório no GitHub e substitui os arquivos do jogo, sem substituir nada na pasta `data/` (nela só cria o que falta, como a proteção `data/.htaccess`) (contas, partidas, ranking e `config.json`) e só cria o `.htaccess` da raiz se ele ainda não existir. Nada é apagado; o registro fica em `data/atualizador.log`.
 
 ### Login com Google (opcional)
 Crie `data/config.json` com `{"google_client_id": "SEU_ID.apps.googleusercontent.com"}`.
