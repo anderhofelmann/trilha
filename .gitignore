@@ -4,3 +4,5 @@ data/config.json
 !data/.htaccess
 !data/users/.gitkeep
 !data/rate/.gitkeep
+data/sessions/*
+!data/sessions/.gitkeep

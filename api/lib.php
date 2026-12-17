@@ -8,6 +8,17 @@ function tr_data_ok(): bool { $d = tr_data_dir(); return is_dir("$d/users") && i
 function tr_session(): void {
     if (session_status() === PHP_SESSION_ACTIVE) return;
     session_name('TRILHASESS');
+    // pasta própria: na pasta compartilhada do servidor, a limpeza de outros sites apagava as sessões paradas em ~25 min
+    $sd = tr_data_dir() . '/sessions';
+    if (!is_dir($sd)) @mkdir($sd, 0700, true);
+    if (is_dir($sd) && is_writable($sd)) {
+        session_set_save_handler(new class($sd) extends SessionHandler {
+            private string $dir;
+            public function __construct(string $d) { $this->dir = $d; }
+            public function open(string $path, string $name): bool { return parent::open($this->dir, $name); }
+            public function gc(int $max_lifetime): int|false { return parent::gc(60 * 60 * 24 * 60); }
+        }, true);
+    }
     $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
     session_set_cookie_params(['lifetime' => 60 * 60 * 24 * 60, 'path' => rtrim(dirname(dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/api/x.php'))), '/') . '/', 'httponly' => true, 'samesite' => 'Lax', 'secure' => $https]);
     @ini_set('session.gc_maxlifetime', (string)(60 * 60 * 24 * 60));

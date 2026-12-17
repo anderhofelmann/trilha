@@ -20,9 +20,18 @@
   let menuRules = {fly: LS('fly', '1') === '1', millProtect: LS('protect', '1') === '1'};
 
   /* ── API ─────────────────────────────────────────────────────── */
-  async function api(path, body) {
-    const opt = body === undefined ? {credentials: 'same-origin'} : {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': S.csrf}, body: JSON.stringify(body)};
-    try { const r = await fetch('api/' + path, opt); const j = await r.json().catch(() => ({})); if (!r.ok && !j.error) j.error = 'Erro ' + r.status; return j; } catch (e) { return {error: 'Sem conexão com o servidor.'}; }
+  // GET com endereço único e sem cache: o service worker do site (WordPress) devolvia respostas antigas,
+  // com o login e o código de segurança vencidos
+  async function api(path, body, retried) {
+    const get = body === undefined;
+    const opt = get ? {credentials: 'same-origin', cache: 'no-store'} : {method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': S.csrf}, body: JSON.stringify(body)};
+    const url = 'api/' + path + (get ? (path.includes('?') ? '&' : '?') + '_=' + Date.now() : '');
+    try {
+      const r = await fetch(url, opt); const j = await r.json().catch(() => ({}));
+      // código de segurança vencido: busca um novo e tenta mais uma vez
+      if (r.status === 403 && !get && !retried) { const me = await api('me.php'); if (me.csrf) { S.csrf = me.csrf; return api(path, body, true); } }
+      if (!r.ok && !j.error) j.error = 'Erro ' + r.status; return j;
+    } catch (e) { return {error: 'Sem conexão com o servidor.'}; }
   }
   async function loadMe() { const j = await api('me.php'); if (j.csrf) S.csrf = j.csrf; S.google = j.google_client_id || ''; S.user = j.logged ? j.user : null; if (S.user && S.user.prefs) Object.assign(S.prefs, S.user.prefs); return j; }
   function savePrefs() { try { localStorage.setItem('tr_prefs', JSON.stringify(S.prefs)); } catch (e) {} if (S.user) api('save.php', {action: 'prefs', prefs: S.prefs}); }
