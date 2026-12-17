@@ -3,8 +3,9 @@
  * Atualizador: baixa a versão mais recente deste jogo no GitHub e substitui os arquivos.
  * Abra no navegador (ex.: https://seu-site/trilha/atualizador.php) e clique em "Atualizar".
  *
- * Nunca mexe em: data/ (contas, partidas, ranking e config.json), .htaccess da raiz,
- * .user.ini, .git. Também não apaga arquivos: só cria e substitui.
+ * Nunca mexe em: data/ (contas, partidas, ranking e config.json) e .git. O .htaccess e o
+ * .user.ini da raiz só são criados se ainda não existirem (os seus ajustes ficam).
+ * Também não apaga arquivos: só cria e substitui.
  * Tudo o que acontece fica registrado em data/atualizador.log.
  */
 declare(strict_types=1);
@@ -13,7 +14,8 @@ const REPO   = 'anderhofelmann/trilha';   // dono/repositório no GitHub (públi
 const BRANCH = 'main';
 const NOME   = 'Trilha';
 
-const PROTEGIDOS = ['data', '.git', '.htaccess', '.user.ini', 'php.ini', 'error_log'];
+const PROTEGIDOS = ['data', '.git', 'php.ini', 'error_log'];
+const SO_SE_NAO_EXISTIR = ['.htaccess', '.user.ini'];   // na raiz: cria se faltar, nunca substitui
 
 @set_time_limit(300);
 @ini_set('memory_limit', '256M');
@@ -105,6 +107,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['acao'] ?? '') === 
                 if (protegido($rel)) continue;
                 if ($f->isDir()) continue;
                 $dest = $raiz . '/' . $rel;
+                if (in_array($rel, SO_SE_NAO_EXISTIR, true) && file_exists($dest)) continue;
                 if (is_file($dest) && !is_writable($dest)) $bloqueados[] = $rel;
                 $lista[] = [$f->getPathname(), $dest, $rel];
             }
