@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#14231b">
+<meta name="robots" content="noindex, nofollow">
+<title>Trilha — treine contra o computador</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icone.svg">
+<link rel="stylesheet" href="css/trilha.css?v=1">
+</head>
+<body class="theme-madeira">
+<div id="app">
+  <header class="top">
+    <a class="brand" href="/jogos/" title="Voltar à sala de jogos"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="4" fill="#2a2623" stroke="#d9b45a" stroke-width="2"/><g fill="none" stroke="#d9b45a" stroke-width="1.6"><rect x="8" y="8" width="24" height="24"/><rect x="14" y="14" width="12" height="12"/><path d="M20 8v6M20 26v6M8 20h6M26 20h6"/></g><circle cx="8" cy="8" r="3" fill="#f6efdc"/><circle cx="20" cy="8" r="3" fill="#f6efdc"/><circle cx="32" cy="8" r="3" fill="#f6efdc"/><circle cx="26" cy="26" r="3" fill="#6a615a" stroke="#d9b45a" stroke-width=".8"/></svg><span>Trilha</span></a>
+    <nav class="tools">
+      <button id="btnSound" class="ico" type="button" title="Som" aria-label="Som">🔊</button>
+      <button id="btnTheme" class="ico" type="button" title="Trocar tema do tabuleiro" aria-label="Tema">🎨</button>
+      <button id="btnRank" class="ico" type="button" title="Ranking" aria-label="Ranking">🏆</button>
+      <button id="btnHelp" class="ico" type="button" title="Regras" aria-label="Regras">❓</button>
+      <button id="btnUser" class="chip" type="button" hidden></button>
+    </nav>
+  </header>
+
+  <div id="loading" class="center-msg">Carregando…</div>
+
+  <!-- Entrar / cadastrar -->
+  <section id="auth" class="screen" hidden>
+    <div class="card auth-card">
+      <div class="hero"><svg viewBox="-1 -1 8 8" width="150" height="150" aria-hidden="true" class="hero-svg" style="background:linear-gradient(135deg,var(--lt),var(--lt2))"><g fill="none" stroke="#8b5a2b" stroke-width=".09" stroke-linecap="round"><rect x="0" y="0" width="6" height="6"/><rect x="1" y="1" width="4" height="4"/><rect x="2" y="2" width="2" height="2"/><path d="M3 0v2M3 4v2M0 3h2M4 3h2"/></g><g stroke-width=".05"><circle cx="0" cy="0" r=".36" fill="#f6efdc" stroke="#b8aa88"/><circle cx="3" cy="0" r=".36" fill="#f6efdc" stroke="#b8aa88"/><circle cx="6" cy="0" r=".36" fill="#f6efdc" stroke="#b8aa88"/><circle cx="1" cy="3" r=".36" fill="#f6efdc" stroke="#b8aa88"/><circle cx="4" cy="2" r=".36" fill="#f6efdc" stroke="#b8aa88"/><circle cx="6" cy="6" r=".36" fill="#2a2623" stroke="#6a615a"/><circle cx="3" cy="5" r=".36" fill="#2a2623" stroke="#6a615a"/><circle cx="5" cy="3" r=".36" fill="#2a2623" stroke="#6a615a"/><circle cx="2" cy="4" r=".36" fill="#2a2623" stroke="#6a615a"/></g><path d="M0 0h6" stroke="#d9b45a" stroke-width=".14" stroke-linecap="round" opacity=".85"/></svg></div>
+      <h1>Trilha</h1>
+      <p class="sub">O jogo do moinho: treine contra o computador, com dicas e cinco níveis de dificuldade.</p>
+      <div class="tabs" role="tablist"><button id="tabLogin" class="on" type="button" role="tab">Entrar</button><button id="tabReg" type="button" role="tab">Cadastrar</button></div>
+      <form id="authForm" autocomplete="on" novalidate>
+        <label id="lblName" hidden>Nome<input id="fName" type="text" autocomplete="name" maxlength="30" placeholder="Como quer ser chamado"></label>
+        <label>E-mail<input id="fEmail" type="email" autocomplete="email" inputmode="email" placeholder="voce@exemplo.com"></label>
+        <label>Senha<span class="pw"><input id="fPass" type="password" autocomplete="current-password" placeholder="mínimo 6 caracteres"><button id="pwEye" type="button" aria-label="Mostrar senha">👁</button></span></label>
+        <div id="authErr" class="err" role="alert" hidden></div>
+        <button id="authGo" class="btn primary big" type="submit">Entrar</button>
+      </form>
+      <div id="googleBox" hidden><div class="or"><span>ou</span></div><div id="googleBtn"></div></div>
+      <p class="tiny">Seu progresso, ranking e a partida em andamento ficam salvos na conta, em qualquer aparelho.</p>
+    </div>
+  </section>
+
+  <!-- Menu: nova partida -->
+  <section id="menu" class="screen" hidden>
+    <div class="menu-grid">
+      <div class="card">
+        <h2>Nova partida</h2>
+        <h3>Jogo</h3>
+        <div class="seg v3" id="varSeg"><button type="button" data-v="9" class="on"><b>Trilha de 9</b><small>a clássica</small></button><button type="button" data-v="12"><b>Trilha de 12</b><small>com diagonais</small></button><button type="button" data-v="3"><b>Trilha de 3</b><small>rápida, p/ crianças</small></button></div>
+        <h3>Adversário</h3>
+        <div class="seg v2" id="modeSeg"><button type="button" data-m="ai" class="on">💻 Computador</button><button type="button" data-m="2p">👥 2 jogadores <small>no mesmo aparelho</small></button></div>
+        <div id="aiOpts">
+          <h3>Nível do computador</h3>
+          <div id="levels" class="levels"></div>
+          <h3>Suas peças</h3>
+          <div class="seg" id="colorSeg"><button type="button" data-c="w" class="on"><i class="pc w"></i>Brancas <small>começam</small></button><button type="button" data-c="b"><i class="pc b"></i>Pretas</button><button type="button" data-c="r">🎲 Sorteio</button></div>
+        </div>
+        <h3>Regras</h3>
+        <div class="rules-box" id="rulesBox">
+          <label class="switch big"><input id="optFly" type="checkbox" checked><span class="trk"></span><span class="lbl"><b>Voar com 3 peças</b><small>Quem fica com 3 peças pode mover para qualquer ponto vazio.</small></span></label>
+          <label class="switch big"><input id="optProtect" type="checkbox" checked><span class="trk"></span><span class="lbl"><b>Moinho protege</b><small>Peça em moinho só pode ser retirada se todas estiverem em moinho.</small></span></label>
+        </div>
+        <label class="switch big"><input id="optHints" type="checkbox"><span class="trk"></span><span class="lbl"><b>Dicas do treinador</b><small>Mostra o melhor lance, explica a jogada e avalia as suas.</small></span></label>
+        <button id="btnStart" class="btn primary big" type="button">Começar partida</button>
+        <button id="btnResume" class="btn ghost" type="button" hidden></button>
+      </div>
+      <div class="card stats" id="statsCard"></div>
+    </div>
+  </section>
+
+  <!-- Partida -->
+  <section id="game" class="screen" hidden>
+    <div class="game-grid">
+      <div class="board-col">
+        <div class="player-bar top-bar" id="barOpp"></div>
+        <div class="board-wrap">
+          <div class="frame" id="frame">
+            <div class="board" id="board" role="grid" aria-label="Tabuleiro da trilha"></div>
+            <svg id="arrow" class="arrow" viewBox="0 0 7 7" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="#38d4ff"/></marker></defs><polyline id="arrowLine" points="" fill="none" stroke="#38d4ff" stroke-width=".11" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)"/></svg>
+            <div class="coords" id="coords"></div>
+          </div>
+          <div id="thinking" class="thinking" hidden><i></i><i></i><i></i> pensando…</div>
+        </div>
+        <div class="player-bar bot-bar" id="barMe"></div>
+      </div>
+      <aside class="side">
+        <div class="card turn" id="turnCard"><div id="turnText">—</div></div>
+        <div class="card coach" id="coachCard" hidden><h3>🎓 Treinador</h3><div id="coachText"></div></div>
+        <div class="controls">
+          <button id="btnUndo" class="btn" type="button">↶ Desfazer</button>
+          <button id="btnHintNow" class="btn" type="button">💡 Dica</button>
+          <label class="switch"><input id="optHintsGame" type="checkbox"><span class="trk"></span><span class="lbl"><b>Dicas</b></span></label>
+          <button id="btnDraw" class="btn" type="button">🤝 Empate</button>
+          <button id="btnResign" class="btn danger" type="button">🏳 Desistir</button>
+          <button id="btnMenu" class="btn ghost" type="button">☰ Menu</button>
+        </div>
+        <div class="card moves"><h3>Lances</h3><ol id="moveList"></ol></div>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<div id="modal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true"><button id="mClose" class="x" type="button" aria-label="Fechar">✕</button><div id="mBody"></div></div></div>
+<div id="toast" class="toast" role="status"></div>
+
+<script src="js/engine.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+</body>
+</html>

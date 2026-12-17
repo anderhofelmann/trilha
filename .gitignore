@@ -1,0 +1,6 @@
+data/users/*
+data/rate/*
+data/config.json
+!data/.htaccess
+!data/users/.gitkeep
+!data/rate/.gitkeep
